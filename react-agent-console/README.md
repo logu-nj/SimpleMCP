@@ -95,8 +95,10 @@ See `.env.example`. Notably:
   able to call MCP tools.
 - `MCP_SERVER_URL` / `MCP_TRANSPORT` - point at the .NET server's `MapMcp`
   endpoint (streamable-http transport).
-- `LANGCHAIN_TRACING_V2` / `LANGCHAIN_API_KEY` / `LANGCHAIN_PROJECT` - optional
-  LangSmith tracing, read directly from the environment by langchain.
+- `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` - optional
+  Langfuse tracing (`observability.py`), read directly from the environment by
+  the langfuse SDK. Leave the keys blank to run with tracing disabled - the
+  callback handler degrades to a no-op rather than failing.
 
 ## How this differs from `agent-console`
 

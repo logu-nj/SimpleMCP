@@ -6,10 +6,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Runtime configuration, loaded from the environment / .env file.
 
-    LangSmith tracing (LANGCHAIN_TRACING_V2 / LANGCHAIN_API_KEY / LANGCHAIN_PROJECT)
-    is intentionally not modeled here - langchain reads those directly from the
-    process environment, so .env.example documents them but main.py just loads
-    the .env file and lets langchain pick them up.
+    Langfuse tracing (LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY / LANGFUSE_HOST)
+    is intentionally not modeled here - the langfuse SDK reads those directly
+    from the process environment (see observability.py), so .env.example
+    documents them but main.py just loads the .env file and lets langfuse pick
+    them up.
     """
 
     aws_region: str = "us-east-1"

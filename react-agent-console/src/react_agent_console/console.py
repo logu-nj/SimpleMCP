@@ -49,13 +49,20 @@ def _last_final_ai_message(messages: list) -> AIMessage | None:
     return None
 
 
-async def run_console(graph) -> None:
+async def run_console(graph, *, callbacks: list | None = None) -> None:
     thread_id = str(uuid.uuid4())
     # recursion_limit is defense in depth on top of the supervisor's own hop
     # cap (supervisor.py) and each agent's ModelCallLimitMiddleware - if
     # routing ever misbehaves, fail fast with a message instead of looping
     # through slow Bedrock calls for minutes.
-    config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 15}
+    # callbacks carries the Langfuse handler (see observability.py) so every
+    # model/tool/chain run in the graph - including inside subgraph nodes - is
+    # traced; LangChain propagates config.callbacks down through the whole run.
+    config = {
+        "configurable": {"thread_id": thread_id},
+        "recursion_limit": 15,
+        "callbacks": callbacks or [],
+    }
 
     console.print(
         Panel(

@@ -212,7 +212,36 @@ agent's `ModelCallLimitMiddleware` - three independent, deterministic
 backstops against a runaway turn, at three different scopes (whole graph,
 one supervisor turn, one agent visit).
 
-## 8. Testing without AWS or the .NET server
+## 8. Observability with Langfuse (`observability.py`)
+
+Tracing is wired in via a single LangChain `BaseCallbackHandler`
+(`langfuse.langchain.CallbackHandler`), passed once through the graph
+invocation config in `console.py`:
+
+```python
+config = {"configurable": {...}, "recursion_limit": 15, "callbacks": callbacks or []}
+result = await graph.ainvoke({"messages": [...]}, config=config)
+```
+
+LangChain/LangGraph propagate `config.callbacks` down through **every** node
+in the run, including inside subgraph nodes - so one handler traces the
+supervisor's routing call, whichever domain agent runs, every model call
+inside that agent's `create_agent` loop, and every MCP tool invocation, all
+under one Langfuse trace per turn. This is the same mechanism LangSmith
+tracing used to piggyback on (`LANGCHAIN_TRACING_V2=true` installed a global
+callback under the hood); Langfuse just isn't global, so it has to be handed
+in explicitly.
+
+`build_langfuse_handler()` doesn't take config arguments - `CallbackHandler()`
+calls `langfuse.get_client()`, which lazily constructs a singleton `Langfuse`
+client that reads `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST`
+straight from `os.environ`. If the public/secret key is missing, that client
+downgrades itself to a no-op OpenTelemetry tracer (logs a warning, sends
+nothing, never raises) - so `main.py` can build and pass the handler
+unconditionally, tracing or not, with no `if LANGFUSE_ENABLED:` branch needed
+anywhere.
+
+## 9. Testing without AWS or the .NET server
 
 Every test uses `FakeMessagesListChatModel` (from `langchain_core`) subclassed
 to make `bind_tools()` a no-op (`FakeToolCallingChatModel` in
