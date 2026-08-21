@@ -8,13 +8,23 @@ namespace MCPServerTest.Tools;
 
 /// <summary>
 /// MCP Tool definitions for product CRUD.
-/// 
+///
 /// The same <see cref="IProductService"/> singleton is injected here, so
 /// all changes made via MCP tools are immediately visible via REST and vice-versa.
-/// 
+///
 /// Decorated with <see cref="McpServerToolTypeAttribute"/> so the MCP SDK
 /// discovers and registers every public static method annotated with
 /// <see cref="McpServerToolAttribute"/>.
+///
+/// ReadOnly/Destructive/Idempotent below are the standard MCP tool annotations
+/// (spec: "annotations.readOnlyHint/destructiveHint/idempotentHint"). Consuming
+/// agents built on langchain_mcp_adapters get these back verbatim in the
+/// LangChain tool's `metadata` dict (langchain_mcp_adapters/tools.py merges
+/// `tool.annotations.model_dump()` in) — py-agents-worker's tool-confirmation
+/// gate reads `metadata["destructiveHint"]` to decide which calls need a human
+/// approval step before executing, so this is live policy, not just documentation.
+/// Update/Delete overwrite or remove existing product data (Destructive); Create
+/// only adds a new row, so it isn't gated the same way.
 /// </summary>
 [McpServerToolType]
 public sealed class ProductTools
@@ -29,7 +39,7 @@ public sealed class ProductTools
     // list_products
     // -----------------------------------------------------------------------
 
-    [McpServerTool(Name = "list_products")]
+    [McpServerTool(Name = "list_products", ReadOnly = true, Idempotent = true)]
     [Description("Returns all products in the in-memory store as a JSON array.")]
     public static string ListProducts(IProductService productService)
     {
@@ -41,7 +51,7 @@ public sealed class ProductTools
     // get_product
     // -----------------------------------------------------------------------
 
-    [McpServerTool(Name = "get_product")]
+    [McpServerTool(Name = "get_product", ReadOnly = true, Idempotent = true)]
     [Description("Returns a single product by its integer id. Returns an error message if not found.")]
     public static string GetProduct(
         IProductService productService,
@@ -58,7 +68,7 @@ public sealed class ProductTools
     // create_product
     // -----------------------------------------------------------------------
 
-    [McpServerTool(Name = "create_product")]
+    [McpServerTool(Name = "create_product", ReadOnly = false, Destructive = false, Idempotent = false)]
     [Description("Creates a new product and returns the saved entity (with generated id).")]
     public static string CreateProduct(
         IProductService productService,
@@ -83,7 +93,7 @@ public sealed class ProductTools
     // update_product
     // -----------------------------------------------------------------------
 
-    [McpServerTool(Name = "update_product")]
+    [McpServerTool(Name = "update_product", ReadOnly = false, Destructive = true, Idempotent = true)]
     [Description("Updates an existing product by id. Returns the updated entity, or an error if not found.")]
     public static string UpdateProduct(
         IProductService productService,
@@ -112,7 +122,7 @@ public sealed class ProductTools
     // delete_product
     // -----------------------------------------------------------------------
 
-    [McpServerTool(Name = "delete_product")]
+    [McpServerTool(Name = "delete_product", ReadOnly = false, Destructive = true, Idempotent = true)]
     [Description("Deletes a product by id. Returns a success or error message.")]
     public static string DeleteProduct(
         IProductService productService,

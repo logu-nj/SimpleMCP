@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: py-console (app.main)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.agents_console.main",
+            "cwd": "${workspaceFolder}",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": {
+                "MPLBACKEND": "Agg"
+            }
+        }
+    ]
+}

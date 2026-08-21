@@ -1,0 +1,40 @@
+[project]
+name = "agents-console"
+version = "0.1.0"
+description = "Multi-agent (product/todo) console orchestrator over the SimpleMCP MCP server, backed by LangGraph and AWS Bedrock."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "langgraph>=0.2.60",
+    "langchain>=0.3.7",
+    "langchain-aws>=0.2.7",
+    "langchain-mcp-adapters>=0.0.9",
+    "langsmith>=0.1.147",
+    "pydantic-settings>=2.6.1",
+    "python-dotenv>=1.0.1",
+    "rich>=13.9.4",
+]
+
+[project.scripts]
+agents-console = "agents_console.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agents_console"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.4",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

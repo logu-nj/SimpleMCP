@@ -12,6 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 // MCP tools inject the same IProductService instance.
 builder.Services.AddSingleton<IProductService, ProductService>();
 
+// In-memory todo store, same singleton pattern as IProductService.
+builder.Services.AddSingleton<ITodoService, TodoService>();
+
 // Web API controllers
 builder.Services.AddControllers();
 
@@ -23,7 +26,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title       = "Product API",
         Version     = "v1",
-        Description = "CRUD REST API + MCP tools backed by an in-memory List<Product>."
+        Description = "CRUD REST API + MCP tools backed by an in-memory List<Product> and List<Todo>."
     });
 
     // Include XML doc comments in Swagger UI
@@ -73,8 +76,8 @@ app.UseAuthorization();
 // Map REST controllers
 app.MapControllers();
 
-// Map MCP SSE endpoint  →  http://localhost:{port}/sse
-app.MapMcp("/sse");
+// Map MCP SSE endpoint  →  http://localhost:{port}/mcp/v1
+app.MapMcp("/mcp/v1");
 
 // ---------------------------------------------------------------------------
 // 5. Welcome message
@@ -83,7 +86,8 @@ app.MapMcp("/sse");
 app.Logger.LogInformation("==============================================");
 app.Logger.LogInformation("  Product API + MCP Server started");
 app.Logger.LogInformation("  REST  → http://localhost:{Port}/api/products", "5100");
-app.Logger.LogInformation("  MCP   → http://localhost:{Port}/sse",          "5100");
+app.Logger.LogInformation("  REST  → http://localhost:{Port}/api/todos",    "5100");
+app.Logger.LogInformation("  MCP   → http://localhost:{Port}/mcp/v1",      "5100");
 app.Logger.LogInformation("  Swagger → http://localhost:{Port}/swagger",    "5100");
 app.Logger.LogInformation("==============================================");
 
